@@ -13,12 +13,13 @@ jobs:
         with:
           gradle-version: '8.10.2'
       - run: |
-          unzip -o ./*.zip -d /tmp/p
-          f=$(find /tmp/p -name settings.gradle.kts | head -n1)
-          gradle -p "$(dirname "$f")" assembleDebug
-          find . /tmp/p -name app-debug.apk -exec cp {} /tmp/app-debug.apk \;
+          for z in ./*.zip; do unzip -o "$z" -d ./unz; done
+          f=$(find . -path '*app/build.gradle.kts' | head -n1)
+          if [ -z "$f" ]; then echo "MISSING app/build.gradle.kts"; find . -type f -not -path './.git/*'; exit 1; fi
+          d=$(dirname "$(dirname "$f")")
+          gradle -p "$d" assembleDebug
+          cp "$d/app/build/outputs/apk/debug/app-debug.apk" app-debug.apk
       - uses: actions/upload-artifact@v4
         with:
           name: MillionLadder-apk
-          path: /tmp/app-debug.apk
-          if-no-files-found: error
+          path: app-debug.apk

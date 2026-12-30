@@ -12,9 +12,13 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.10.2'
-      - run: unzip -o ./*.zip -d src
-      - run: gradle -p src assembleDebug
+      - run: |
+          unzip -o ./*.zip -d /tmp/p
+          f=$(find /tmp/p -name settings.gradle.kts | head -n1)
+          gradle -p "$(dirname "$f")" assembleDebug
+          find . /tmp/p -name app-debug.apk -exec cp {} /tmp/app-debug.apk \;
       - uses: actions/upload-artifact@v4
         with:
           name: MillionLadder-apk
-          path: src/app/build/outputs/apk/debug/app-debug.apk
+          path: /tmp/app-debug.apk
+          if-no-files-found: error
